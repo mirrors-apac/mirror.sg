@@ -19,7 +19,7 @@ spec:
         kubernetes.io/hostname: tiny-t6-k3s
       containers:
       - name: mirror-cron-rsync
-        image: registry.kst.asia/library/mirror-rsync:2026.10.08
+        image: registry.kst.asia/library/mirror-rsync:2026.11.11-2
         imagePullPolicy: Always
         volumeMounts:
         - name: mirror-logs
