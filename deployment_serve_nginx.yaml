@@ -51,8 +51,8 @@ spec:
       volumes:
       - name: mirror-data
         hostPath:
-          path: /mnt/k8s-data/mirror
-          type: DirectoryOrCreate
+          path: /mnt/mirror/data
+          type: Directory
 ---
 kind: Service
 apiVersion: v1
