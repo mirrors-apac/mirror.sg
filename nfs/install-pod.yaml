@@ -1,0 +1,24 @@
+# One-shot privileged pod that runs nfs/install.sh on the tiny-t6-k3s host.
+#   kubectl -n kube-system create configmap mirror-nfs-install --from-file=install.sh=nfs/install.sh --dry-run=client -o yaml | kubectl apply -f -
+#   kubectl apply -f nfs/install-pod.yaml && kubectl -n kube-system logs -f mirror-nfs-install
+#   kubectl -n kube-system delete pod mirror-nfs-install
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mirror-nfs-install
+  namespace: kube-system
+spec:
+  nodeName: tiny-t6-k3s
+  hostPID: true
+  restartPolicy: Never
+  tolerations: [{operator: Exists}]
+  containers:
+  - name: install
+    image: busybox:1.36
+    securityContext: {privileged: true}
+    command: ["sh", "-c", 'nsenter -t 1 -m -u -i -n -p -- bash -c "$(cat /cfg/install.sh)"']
+    volumeMounts:
+    - {name: cfg, mountPath: /cfg}
+  volumes:
+  - name: cfg
+    configMap: {name: mirror-nfs-install}
