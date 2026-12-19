@@ -11,8 +11,8 @@
 set -euo pipefail
 
 EXPORT=/mnt/mirror/data
-CLIENTS="10.50.0.30/31 10.50.0.32/29"      # together exactly 10.50.0.30 - 10.50.0.39
-ALLOWED="127.0.0.1, 10.50.0.30-10.50.0.39"  # same range, nft syntax
+CLIENTS="10.50.0.30/31 10.50.0.32/29 10.10.25.0/24"      # 10.50.0.30-39 + JK vlan25-jk (10.10.25.0/24)
+ALLOWED="127.0.0.1, 10.50.0.30-10.50.0.39, 10.10.25.0/24"  # same ranges, nft syntax
 OPTS="rw,async,no_subtree_check,no_root_squash,fsid=1001"
 
 [ -d "$EXPORT" ] || { echo "missing $EXPORT"; exit 1; }
@@ -85,7 +85,8 @@ mkdir -p /etc/exports.d
 } > /etc/exports.d/mirror.exports
 
 systemctl daemon-reload
-systemctl enable --now nfs-guard.service
+systemctl enable nfs-guard.service
+systemctl restart nfs-guard.service
 systemctl enable nfs-server.service
 systemctl restart nfs-server.service
 exportfs -ra
