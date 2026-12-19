@@ -1,43 +1,24 @@
 
-# Edit this file to introduce tasks to be run by cron.
-#
-# Each task to run has to be defined through a single line
-# indicating with different fields when the task will be run
-# and what command to run for the task
-#
-# To define the time you can provide concrete values for
-# minute (m), hour (h), day of month (dom), month (mon),
-# and day of week (dow) or use '*' in these fields (for 'any').
-#
-# Notice that tasks will be started based on the cron's system
-# daemon's notion of time and timezones.
-#
-# Output of the crontab jobs (including errors) is sent through
-# email to the user the crontab file belongs to (unless redirected).
-#
-# For example, you can run a backup of all your user accounts
-# at 5 a.m every week with:
-# 0 5 * * 1 tar -zcf /var/backups/home.tgz /home/
-#
-# For more information see the manual pages of crontab(5) and cron(8)
-#
 # m h  dom mon dow   command
 
-0 0,12 * * * rsync -av --delete -rlptH --chmod=Du=rwx,Dg=rwx,Do=r,Fu=rw,Fg=rw,Fo=r --safe-links --delete-delay --delay-updates cran.r-project.org::CRAN /mnt/mirror/cran 2>&1 | tee /proc/1/fd/1 /mnt/mirror_logs/cran.log
-0 1,13 * * * rsync -av --delete -rlptH --chmod=Du=rwx,Dg=rwx,Do=r,Fu=rw,Fg=rw,Fo=r --safe-links --delete-delay --delay-updates cpan-rsync.perl.org::CPAN /mnt/mirror/cpan 2>&1 | tee /proc/1/fd/1 /mnt/mirror_logs/cpan.log
-0 2,14 * * * rsync -av --delete -rlptH --chmod=Du=rwx,Dg=rwx,Do=r,Fu=rw,Fg=rw,Fo=r --safe-links --delete-delay --delay-updates rsync://rsync.dante.ctan.org/CTAN /mnt/mirror/ctan 2>&1 | tee /proc/1/fd/1 /mnt/mirror_logs/ctan.log
-0 3 * * *    rsync -av --delete -rlptH --chmod=Du=rwx,Dg=rwx,Do=r,Fu=rw,Fg=rw,Fo=r --safe-links --delete-delay --delay-updates pub.linuxmint.com::pub /mnt/mirror/linuxmint-iso 2>&1 | tee /proc/1/fd/1 /mnt/mirror_logs/linuxmint-iso.log
-0 3,15 * * * rsync -av --delete -rlptH --chmod=Du=rwx,Dg=rwx,Do=r,Fu=rw,Fg=rw,Fo=r --safe-links --delete-delay --delay-updates rsync-packages.linuxmint.com::packages /mnt/mirror/linuxmint 2>&1 | tee /proc/1/fd/1 /mnt/mirror_logs/linuxmint.log
-0 * * * *    rsync -av --delete -rlptH --chmod=Du=rwx,Dg=rwx,Do=r,Fu=rw,Fg=rw,Fo=r --safe-links --delete-delay --delay-updates rsync://mirror.guillaumea.fr/archlinux/ /mnt/mirror/archlinux 2>&1 | tee /proc/1/fd/1 /mnt/mirror_logs/archlinux.log
+0 0,12 * * * /var/run/sync.sh job_cran cran.r-project.org::CRAN /mnt/mirror/cran
+0 1,13 * * * /var/run/sync.sh job_cpan cpan-rsync.perl.org::CPAN /mnt/mirror/cpan
+0 2,14 * * * /var/run/sync.sh job_ctan rsync://rsync.dante.ctan.org/CTAN /mnt/mirror/ctan
+17 * * * *   /var/run/sync.sh job_arch rsync://ossmirror.mycloud.services/linux/archlinux/ /mnt/mirror/archlinux
+43 * * * *   /var/run/sync.sh job_php asia.rsync.php.net::phpweb /mnt/mirror/php
+# Rocky Linux (x86_64, aarch64 only) - 6x/day per Rocky requirements
+0 1,5,9,13,17,21 * * * /var/run/sync.sh job_rocky rsync://msync.rockylinux.org/rocky/mirror/pub/rocky/ /mnt/mirror/rocky --exclude='ppc64le/' --exclude='s390x/' --exclude='riscv64/' --exclude='/*/*/*/debug/'
+0 0 * * * /var/run/sync.sh job_lyx rsync://ftp.lyx.org/ftp/pub/lyx/ /mnt/mirror/lyx
 
-0 4,16 * * * RSYNC_PASSWORD=dstuPwd     rsync -av --delete -rlptH --chmod=Du=rwx,Dg=rwx,Do=r,Fu=rw,Fg=rw,Fo=r --safe-links --delete-delay --delay-updates downstreamtestuser@rsync-mxlinux.org::MX-Linux/ /mnt/mirror/mxlinux-iso 2>&1 | tee /proc/1/fd/1 /mnt/mirror_logs/mxlinux-iso.log
-0 4,16 * * * RSYNC_PASSWORD=T1tpw4rstmr rsync -av --delete -rlptH --chmod=Du=rwx,Dg=rwx,Do=r,Fu=rw,Fg=rw,Fo=r --safe-links --delete-delay --delay-updates rsuser@iso.mxrepo.com::workspace /mnt/mirror/mxlinux 2>&1 | tee /proc/1/fd/1 /mnt/mirror_logs/mxlinux.log
+# Alpine Linux (x86_64, aarch64 only, v3.18+ only)
+0 6,18 * * * /var/run/sync.sh job_alpine rsync://rsync.alpinelinux.org/alpine/ /mnt/mirror/alpine --exclude='x86/' --exclude='armhf/' --exclude='armv7/' --exclude='ppc64le/' --exclude='s390x/' --exclude='riscv64/' --exclude='loongarch64/' --exclude='v3.0/' --exclude='v3.1/' --exclude='v3.2/' --exclude='v3.3/' --exclude='v3.4/' --exclude='v3.5/' --exclude='v3.6/' --exclude='v3.7/' --exclude='v3.8/' --exclude='v3.9/' --exclude='v3.10/' --exclude='v3.11/' --exclude='v3.12/' --exclude='v3.13/' --exclude='v3.14/' --exclude='v3.15/' --exclude='v3.16/' --exclude='v3.17/' --exclude='v3.18/' --exclude='v3.19/' --exclude='v3.20/' --exclude='v3.21/'
 
-0 5,17 * * * rsync -av --delete -rlptH --chmod=Du=rwx,Dg=rwx,Do=r,Fu=rw,Fg=rw,Fo=r --safe-links --delete-delay --delay-updates rsync://msync.rockylinux.org/rocky/mirror/pub/rocky/ /mnt/mirror/rocky 2>&1 | tee /proc/1/fd/1 /mnt/mirror_logs/rocky.log
+# Rust crates.io index
+0 7,19 * * * /var/run/sync.sh job_crates rsync://static.crates.io/crates.io-index/ /mnt/mirror/crates
 
-0 0 * * * rsync -av --delete -rlptH --chmod=Du=rwx,Dg=rwx,Do=r,Fu=rw,Fg=rw,Fo=r --safe-links --delete-delay --delay-updates rsync://ftp.lyx.org/ftp/pub/lyx/ /mnt/mirror/lyx 2>&1 | tee /proc/1/fd/1 /mnt/mirror_logs/lyx.log
+# Ubuntu (archive + releases, excluding ports) - use flock to prevent overlap
+0 0,6,12,18 * * * flock -n /var/run/ubuarchive.lock /usr/bin/ubuarchive
+0 1,7,13,19 * * * flock -n /var/run/uburelease.lock /usr/bin/uburelease
 
-
-0 0,6,12,18 * * * /usr/bin/ubuarchive | tee /proc/1/fd/1 mnt/mirror_logs/ubuntu-archive.log
-0 0,6,12,18 * * * /usr/bin/uburelease | tee /proc/1/fd/1 mnt/mirror_logs/ubuntu-release.log
-
+# Debian (amd64, arm64, all, source only) - using ftpsync for official mirror compliance
+0 2,8,14,20 * * * LOGNAME=root /opt/ftpsync/bin/ftpsync
